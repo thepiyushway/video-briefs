@@ -21,7 +21,7 @@ folder, listed in `~/Video Briefs/README.md`).
 ## Your computer's scheduler (recommended)
 
 Works with Claude Code, Codex CLI and Gemini CLI. Your agent sets it up after you approve the times;
-you can also run it yourself (`npx -y github:thepiyushway/video-briefs <same arguments>` works too):
+you can also run it yourself (`npx -y video-briefs <same arguments>` works too):
 
 ```bash
 node "$S/setup.mjs" schedule --at 09:00                                  # every day at 09:00

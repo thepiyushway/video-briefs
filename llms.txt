@@ -4,7 +4,7 @@
 
 If a person asks you to install or set up Video Briefs, follow the agent playbook step by step. Ask before installing system software, never run sudo yourself, and never ask for a Slack or Telegram token in the chat.
 
-Install in one command: `npx -y github:thepiyushway/video-briefs --agent <claude|codex|gemini|cowork>` (needs Git; without Git use `npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz --agent <agent>`).
+Install in one command: `npx -y video-briefs --agent <claude|codex|gemini|cowork>` (needs Node.js 22+). Straight from GitHub instead: `npx -y github:thepiyushway/video-briefs --agent <agent>` (needs Git).
 
 ## Setup
 

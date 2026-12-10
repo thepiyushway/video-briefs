@@ -36,13 +36,13 @@ Set up Video Briefs for me: https://github.com/thepiyushway/video-briefs/blob/ma
 
 It follows a [step-by-step playbook](docs/agent-setup.md) written for agents, asks before installing anything, and tells you which few clicks only you can do.
 
-**Or run one command** (needs [Node.js 22+](https://nodejs.org) and Git):
+**Or run one command** (needs [Node.js 22+](https://nodejs.org)):
 
 ```bash
-npx -y github:thepiyushway/video-briefs
+npx -y video-briefs
 ```
 
-It checks Python, yt-dlp, FFmpeg and a browser, offers to install what's missing, installs the skills for the agents it finds, and makes a sample PDF so you can see it works. No Git? Use `npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz` instead.
+It checks Python, yt-dlp, FFmpeg and a browser, offers to install what's missing, installs the skills for the agents it finds, and makes a sample PDF so you can see it works. To run the newest code straight from GitHub instead: `npx -y github:thepiyushway/video-briefs` (needs Git).
 
 <p align="center"><img src="docs/images/terminal-install.png" alt="Real installer output: tools checked, skills installed for Claude Code, private workspace created, sample brief rendered with 10 clickable timestamps, next steps" width="80%"></p>
 
@@ -106,11 +106,11 @@ Runs happen on your computer, so **nothing runs while it is off**. A missed run 
 Your agent runs these for you. To run them yourself:
 
 ```bash
-npx -y github:thepiyushway/video-briefs doctor          # check everything; add --fix to install what's missing
-npx -y github:thepiyushway/video-briefs status          # last check, last delivery, anything that needs attention
-npx -y github:thepiyushway/video-briefs schedule --at 09:00 --days weekdays --health-at 18:30
-npx -y github:thepiyushway/video-briefs unschedule      # stop scheduled runs
-npx -y github:thepiyushway/video-briefs uninstall       # remove the schedule and installed skills (keeps your briefs)
+npx -y video-briefs doctor          # check everything; add --fix to install what's missing
+npx -y video-briefs status          # last check, last delivery, anything that needs attention
+npx -y video-briefs schedule --at 09:00 --days weekdays --health-at 18:30
+npx -y video-briefs unschedule      # stop scheduled runs
+npx -y video-briefs uninstall       # remove the schedule and installed skills (keeps your briefs)
 ```
 
 Every other command (adding creators, Slack, Telegram, a manual run) is in [docs/getting-started.md](docs/getting-started.md#doing-it-by-hand).
@@ -140,7 +140,7 @@ llms.txt             map of this repo for AI agents
 test/                node --test suites
 ```
 
-**Installed before 1.1 (from the earlier link)?** Run the installer again: `npx -y github:thepiyushway/video-briefs`. It replaces the old copy and keeps your watchlist, briefs, tokens and schedule. It also closes a security gap: in 1.0 the scheduled brief writer could edit the skill's own files. The old `node .github/skills/summarize-video/scripts/setup.mjs …` command keeps working and forwards to the new location.
+**Installed before 1.1 (from the earlier link)?** Run the installer again: `npx -y video-briefs`. It replaces the old copy and keeps your watchlist, briefs, tokens and schedule. It also closes a security gap: in 1.0 the scheduled brief writer could edit the skill's own files. The old `node .github/skills/summarize-video/scripts/setup.mjs …` command keeps working and forwards to the new location.
 
 ## Privacy and safety
 

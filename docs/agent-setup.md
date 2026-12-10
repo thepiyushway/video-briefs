@@ -50,18 +50,16 @@ browser) and installs what it safely can with brew/winget/pipx, copies the three
 agent's skills folder, creates the private workspace `~/Video Briefs`, and renders a sample PDF.
 
 ```bash
-npx -y github:thepiyushway/video-briefs --agent <agent>
+npx -y video-briefs --agent <agent>
 ```
 
 - Several agents: `--agent claude,codex`.
 - If it prints **Still missing** with install commands, show them to the person. With their OK,
   run the same command again with `--yes` added, which runs the brew/winget/pipx installs for them.
   Without `--agent` and without a terminal the installer changes nothing and exits; that is expected.
-- The `github:` form needs Git (`git --version`). No Git? Either install it (macOS
-  `xcode-select --install`, Windows `winget install -e --id Git.Git`, then a new terminal) or use
-  the archive form, which needs no Git:
-  `npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz --agent <agent>`
-- Once it is on npm, `npx -y video-briefs --agent <agent>` works the same way.
+- If npm can't reach the registry, the same installer runs straight from GitHub:
+  `npx -y github:thepiyushway/video-briefs --agent <agent>` (needs Git, `git --version`), or with no Git
+  `npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz --agent <agent>`.
 
 <details><summary>Other ways to install (use only if the person asks)</summary>
 

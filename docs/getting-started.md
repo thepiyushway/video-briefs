@@ -49,7 +49,7 @@ If that prints `v22…` or a higher number, go to step 3. Otherwise:
 ## 3. Run the installer
 
 ```bash
-npx -y github:thepiyushway/video-briefs
+npx -y video-briefs
 ```
 
 It does five things and tells you what it is doing at each one:
@@ -66,13 +66,6 @@ It does five things and tells you what it is doing at each one:
 5. **Prints your next steps.**
 
 ![Installer output](images/terminal-install.png)
-
-**If the installer says Git is missing** (`npm error … git`): use this form instead, which needs no
-Git:
-
-```bash
-npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz
-```
 
 **If it couldn't install a tool for you**, install it yourself, then run the installer again:
 
@@ -147,7 +140,7 @@ Then it:
 When you approve, your agent runs something like:
 
 ```bash
-npx -y github:thepiyushway/video-briefs schedule --at 09:00 --days weekdays --health-at 18:30
+npx -y video-briefs schedule --at 09:00 --days weekdays --health-at 18:30
 ```
 
 That adds a job to your computer's own scheduler (launchd on macOS, Task Scheduler on Windows, cron
@@ -235,9 +228,9 @@ call your agent CLI for the writing step automatically.
 
 ## Updating and uninstalling
 
-- **Update:** run the installer again (`npx -y github:thepiyushway/video-briefs`). Plugin users:
+- **Update:** run the installer again (`npx -y video-briefs`). Plugin users:
   `claude plugin update video-briefs@thepiyushway`. Skills CLI: `npx skills update`. Your watchlist, briefs and tokens are kept.
-- **Stop scheduled runs:** `npx -y github:thepiyushway/video-briefs unschedule`
-- **Remove:** `npx -y github:thepiyushway/video-briefs uninstall` removes the schedule and the
+- **Stop scheduled runs:** `npx -y video-briefs unschedule`
+- **Remove:** `npx -y video-briefs uninstall` removes the schedule and the
   installed skills and keeps your **Video Briefs** folder. Delete that folder yourself if you also
   want your briefs and settings gone. Plugin users also run `claude plugin uninstall video-briefs@thepiyushway`.

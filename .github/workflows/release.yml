@@ -28,4 +28,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip \
             --title "Video Briefs $GITHUB_REF_NAME" \
-            --notes "Install: \`npx -y github:thepiyushway/video-briefs\` (see the README for Claude Code plugin, skills CLI and Claude app steps). The three zips below are for Claude desktop / claude.ai: Customize → Skills → + → Create skill → Upload a skill, one zip at a time. Installed before 1.1? Run the installer again: it keeps your watchlist, briefs, tokens and schedule, and closes a security gap where the 1.0 scheduled writer could edit the skill's own files."
+            --notes "Install: \`npx -y video-briefs\` (see the README for Claude Code plugin, skills CLI and Claude app steps). The three zips below are for Claude desktop / claude.ai: Customize → Skills → + → Create skill → Upload a skill, one zip at a time. Installed before 1.1? Run the installer again: it keeps your watchlist, briefs, tokens and schedule, and closes a security gap where the 1.0 scheduled writer could edit the skill's own files."

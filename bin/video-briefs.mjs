@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// One-command installer: `npx -y github:thepiyushway/video-briefs` (or `npx video-briefs` from npm).
+// One-command installer: `npx -y video-briefs` (or straight from GitHub: `npx -y github:thepiyushway/video-briefs`).
 //
 //   no arguments            guided setup in a terminal: check tools (offer to install), pick agents,
 //                           install, sample PDF. Without a terminal (AI agents, CI) it changes nothing
@@ -31,13 +31,13 @@ if (major < 22) {
 const argv = process.argv.slice(2);
 const USAGE = `Video Briefs installer
 
-  npx -y github:thepiyushway/video-briefs                      guided setup (in a terminal)
-  npx -y github:thepiyushway/video-briefs --agent claude       install for Claude Code without questions
-        --agent claude,codex,gemini,cowork                      several agents (comma-separated)
-        --yes                                                   also install missing tools (brew / winget)
-        --workspace "DIR"                                       private workspace (default ~/Video Briefs)
-  npx -y github:thepiyushway/video-briefs doctor [--json] [--fix]
-  npx -y github:thepiyushway/video-briefs status | init | schedule … | uninstall | version | help
+  npx -y video-briefs                          guided setup (in a terminal)
+  npx -y video-briefs --agent claude           install for Claude Code without questions
+      --agent claude,codex,gemini,cowork       several agents (comma-separated)
+      --yes                                    also install missing tools (brew / winget)
+      --workspace "DIR"                        private workspace (default ~/Video Briefs)
+  npx -y video-briefs doctor [--json] [--fix]
+  npx -y video-briefs status | init | schedule … | uninstall | version | help
 
 Docs: https://github.com/thepiyushway/video-briefs#readme`;
 if (argv.includes('--help') || argv.includes('-h')) { console.log(USAGE); process.exit(0); }
@@ -76,9 +76,9 @@ const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY) && !fla
 // change nothing. Silently installing into every agent found, or running brew, is not a default.
 if (!interactive && !flags.yes && typeof flags.agent !== 'string') {
   console.error(`No terminal to ask in, so nothing was installed. Say what to install, for example:
-  npx -y github:thepiyushway/video-briefs --agent claude          (codex | gemini | cowork, or several: claude,codex)
-  npx -y github:thepiyushway/video-briefs --agent claude --yes    (also install missing tools with brew / winget)
-  npx -y github:thepiyushway/video-briefs doctor --json           (only check; changes nothing)`);
+  npx -y video-briefs --agent claude          (codex | gemini | cowork, or several: claude,codex)
+  npx -y video-briefs --agent claude --yes    (also install missing tools with brew / winget)
+  npx -y video-briefs doctor --json           (only check; changes nothing)`);
   process.exit(64);
 }
 const rl = interactive ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
@@ -164,6 +164,6 @@ for (const a of agents) {
 }
 console.log(`  Then say:  "Use the summarize-video skill to set up my creator watch."
         or:  "Use summarize-video to make a brief for this video: <YouTube link>"`);
-console.log(`\n  Check everything any time:  npx -y github:thepiyushway/video-briefs doctor`);
+console.log(`\n  Check everything any time:  npx -y video-briefs doctor`);
 console.log('  Guide: https://github.com/thepiyushway/video-briefs#readme');
 process.exitCode = report.ok ? 0 : 1;

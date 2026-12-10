@@ -3,8 +3,8 @@
 Start with these two. They are safe to run any time and change nothing:
 
 ```bash
-npx -y github:thepiyushway/video-briefs doctor     # every tool, the workspace, and a real test PDF
-npx -y github:thepiyushway/video-briefs status     # last scan, last full check, last delivery, problems
+npx -y video-briefs doctor     # every tool, the workspace, and a real test PDF
+npx -y video-briefs status     # last scan, last full check, last delivery, problems
 ```
 
 `doctor` prints a fix next to each failed check; `doctor --fix` runs the safe ones for you
@@ -20,7 +20,7 @@ npx -y github:thepiyushway/video-briefs status     # last scan, last full check,
 | Symptom | Fix |
 |---|---|
 | `npx: command not found` / `node: command not found` | Install Node.js 22+ from <https://nodejs.org>, then **open a new terminal**. |
-| `npm error … git` / `spawn git ENOENT` | The `github:` form needs Git. Use `npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz` instead, or install Git (macOS `xcode-select --install`, Windows `winget install -e --id Git.Git`). |
+| `npm error … git` / `spawn git ENOENT` | Only the `github:` form needs Git. Use `npx -y video-briefs` instead, or install Git (macOS `xcode-select --install`, Windows `winget install -e --id Git.Git`). |
 | "No terminal to ask in, so nothing was installed" | You (or your agent) ran the installer without a terminal. Add `--agent claude` (or `codex`, `gemini`, `cowork`), and `--yes` to also install missing tools. |
 | `EACCES` / permission denied from npm | Don't use `sudo`. Run `npm config set prefix ~/.npm-global`, or use the [clone method](getting-started.md#from-a-clone). |
 | `Python 3.11+ ✗` on macOS | macOS's built-in `python3` is 3.9. `brew install python@3.12`, open a new terminal, check `python3 --version`. |
@@ -29,7 +29,7 @@ npx -y github:thepiyushway/video-briefs status     # last scan, last full check,
 | `watch skill (sibling) ✗` | Only `summarize-video` was installed. Install all three skills (`--skill '*'` with the skills CLI). |
 | The skill doesn't show up in my agent | Restart the agent. Check the folder exists, e.g. `~/.claude/skills/summarize-video/SKILL.md`. Plugin users: `claude plugin list`. |
 | The skill shows up twice | It was installed two ways (e.g. plugin and npx). `doctor` names the duplicates; remove one with `uninstall` or `claude plugin uninstall video-briefs@thepiyushway`. |
-| `Private workspace ✗` | Run `npx -y github:thepiyushway/video-briefs init`, or just use the skill once; it sets this up. |
+| `Private workspace ✗` | Run `npx -y video-briefs init`, or just use the skill once; it sets this up. |
 
 ## Channels and videos
 
@@ -70,7 +70,7 @@ npx -y github:thepiyushway/video-briefs status     # last scan, last full check,
 | Nothing happens at the scheduled time (macOS) | `launchctl print gui/$(id -u)/com.videobriefs.run` and `~/Video Briefs/logs/launchd-run.log`. Run `schedule` again. |
 | Nothing happens (Windows) | `Get-ScheduledTask -TaskName "VideoBriefs run"` should say `Ready`. Check `~/Video Briefs/logs/`. Run `schedule` again. |
 | Runs at the wrong hour | Schedules use the computer's local time. Fix the system time zone or change `--at`. |
-| Scheduled runs broke after a plugin or npm update | Run `npx -y github:thepiyushway/video-briefs init` (or use the skill once) to refresh `~/Video Briefs/engine`, then `schedule` again. |
+| Scheduled runs broke after a plugin or npm update | Run `npx -y video-briefs init` (or use the skill once) to refresh `~/Video Briefs/engine`, then `schedule` again. |
 | Cowork can't reach YouTube | Allow the domains in [scheduling.md](scheduling.md#claude-desktop-app-cowork), or schedule with Claude Code. |
 
 Still stuck? [Open an issue](https://github.com/thepiyushway/video-briefs/issues) with the output of
