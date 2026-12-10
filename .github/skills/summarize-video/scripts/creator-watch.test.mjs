@@ -19,8 +19,8 @@ function lister(tabs) {
 }
 
 test('channel inputs resolve to the Videos tab only', () => {
-  assert.equal(channelTabUrl('@nateherk'), 'https://www.youtube.com/@nateherk/videos');
-  assert.equal(channelTabUrl('https://www.youtube.com/@nateherk/shorts'), 'https://www.youtube.com/@nateherk/videos');
+  assert.equal(channelTabUrl('@examplecreator'), 'https://www.youtube.com/@examplecreator/videos');
+  assert.equal(channelTabUrl('https://www.youtube.com/@examplecreator/shorts'), 'https://www.youtube.com/@examplecreator/videos');
   assert.equal(channelTabUrl('UCabcdefghijklmnopqrstuv'), 'https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv/videos');
   assert.throws(() => channelTabUrl('https://www.youtube.com/watch?v=abcdefghijk'));
 });
