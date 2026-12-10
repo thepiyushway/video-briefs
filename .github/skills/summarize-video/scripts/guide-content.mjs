@@ -18,6 +18,7 @@ const MAX_STR = 1200;
 
 /** Parse the markdown report printed by watch.py (local engine). */
 export function parseWatchReport(report) {
+  report = String(report).replace(/\r\n?/g, '\n'); // Python on Windows writes CRLF
   const field = (name) => {
     const m = report.match(new RegExp(`^- \\*\\*${name}:\\*\\* (.+)$`, 'm'));
     return m ? m[1].trim() : null;

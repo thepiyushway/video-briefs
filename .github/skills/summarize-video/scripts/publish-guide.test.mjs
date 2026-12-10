@@ -94,6 +94,9 @@ test('parses watch.py reports', () => {
   assert.deepEqual(p.frames, [{ path: '/f/frame_0001.png', t: 12, reason: 'scene' }]);
   assert.equal(p.transcript.length, 5);
   assert.deepEqual(p.transcript[1], { t: 8, text: 'Put the output format first in the prompt.' });
+  const crlf = parseWatchReport(report.replace(/\n/g, '\r\n'));
+  assert.equal(crlf.transcript.length, 5, 'Windows line endings parse the same');
+  assert.equal(crlf.durationSec, 45);
 });
 
 test('real PDF export: ≤2 pages with clickable timestamp links', { skip: !HAS_BROWSER && 'no Edge/Chrome/Chromium' }, async () => {
