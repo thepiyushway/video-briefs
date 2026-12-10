@@ -140,7 +140,7 @@ llms.txt             map of this repo for AI agents
 test/                node --test suites
 ```
 
-**Installed from the old link?** `node .github/skills/summarize-video/scripts/setup.mjs …` still works and forwards to the new location. To update, run `npx -y github:thepiyushway/video-briefs` (your watchlist, briefs and tokens are kept).
+**Installed before 1.1 (from the earlier link)?** Run the installer again: `npx -y github:thepiyushway/video-briefs`. It replaces the old copy and keeps your watchlist, briefs, tokens and schedule. It also closes a security gap: in 1.0 the scheduled brief writer could edit the skill's own files. The old `node .github/skills/summarize-video/scripts/setup.mjs …` command keeps working and forwards to the new location.
 
 ## Privacy and safety
 
