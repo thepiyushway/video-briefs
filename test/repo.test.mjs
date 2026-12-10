@@ -57,6 +57,17 @@ test('Claude Code plugin + marketplace manifests are consistent', () => {
   assert.ok(w === h && w >= 512 && w <= 2048 && png.length < 2e6, `icon is ${w}x${h}`);
 });
 
+test('GitHub download archives match a clone (no export-ignore / export-subst rules)', () => {
+  // The Claude plugin directory and the no-Git install both use GitHub's archive download.
+  const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' });
+  if (files.status !== 0) return; // not a git checkout (e.g. npm package)
+  const attrs = files.stdout.split('\0').filter((f) => path.basename(f) === '.gitattributes');
+  for (const f of attrs) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.doesNotMatch(text, /export-(ignore|subst)/, `${f} changes the GitHub archive`);
+  }
+});
+
 test('skills follow the Agent Skills spec (agentskills.io) and sit where every installer looks', () => {
   for (const name of ['summarize-video', 'watch', 'humanizer']) {
     const file = path.join(ROOT, 'skills', name, 'SKILL.md');

@@ -49,7 +49,8 @@ node tools/build-zips.mjs                             # dist/*.zip for Claude up
 
 - **No dependencies.** Scripts use the Node.js 22 and Python standard libraries only. No npm or pip packages.
 - **Vendored skills stay identical to upstream** (`skills/watch`, `skills/humanizer`). Work around
-  them from `summarize-video` (e.g. `--timestamps` coverage pins) and send fixes upstream.
+  them from `summarize-video` (e.g. `--timestamps` coverage pins) and send fixes upstream. Leave out
+  upstream's `skills/watch/.gitattributes`: no `export-ignore`/`export-subst` rules anywhere (a test checks).
 - **One version.** `VERSION` in `skills/summarize-video/scripts/runtime.mjs`, `package.json`,
   `.claude-plugin/plugin.json`, the marketplace entry, and `metadata.version` in SKILL.md must match
   (a test enforces it).

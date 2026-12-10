@@ -11,7 +11,7 @@ Issues and pull requests are welcome.
 7. If you change what a brief contains or how runs behave, update `skills/summarize-video/SKILL.md` and the matching page in `docs/` in the same pull request.
 8. Bump the version in one go: `runtime.mjs` `VERSION`, `package.json`, `.claude-plugin/plugin.json`, the marketplace entry, and `metadata.version` in `SKILL.md` (a test checks they match). Run `claude plugin validate .` if you touch `.claude-plugin/`.
 
-The vendored skills (`skills/watch/`, `skills/humanizer/`) stay identical to upstream; send fixes for those upstream.
+The vendored skills (`skills/watch/`, `skills/humanizer/`) stay identical to upstream; send fixes for those upstream. The one exception is upstream's `skills/watch/.gitattributes`, which is left out (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
 AI agents working on this repository: read [AGENTS.md](AGENTS.md).
 
