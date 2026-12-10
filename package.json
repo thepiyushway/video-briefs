@@ -1,0 +1,13 @@
+{
+  "name": "video-briefs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "summarize-video Agent Skill: private learning briefs from YouTube creators you follow",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \".github/skills/summarize-video/scripts/*.test.mjs\"",
+    "doctor": "node .github/skills/summarize-video/scripts/setup.mjs doctor",
+    "preview": "node .github/skills/summarize-video/scripts/setup.mjs preview"
+  }
+}

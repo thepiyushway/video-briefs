@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+.DS_Store
+*.pdf
+!docs/examples/*.pdf
+# Never commit a private workspace or secrets
+Video Briefs/
+secrets.env
+local-setup.sh

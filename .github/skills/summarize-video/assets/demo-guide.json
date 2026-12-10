@@ -1,0 +1,51 @@
+{
+  "_note": "Sample data for doctor/preview/tests. Fictional creator and video; the video ID is a placeholder.",
+  "evidence": {
+    "source": "https://www.youtube.com/watch?v=SAMPLEvid01",
+    "sourceType": "youtube",
+    "videoId": "SAMPLEvid01",
+    "title": "Build an AI Automation That Checks Its Own Work",
+    "uploader": "Sample Creator",
+    "durationSec": 1122,
+    "frames": [
+      { "path": "SAMPLE_FRAME", "t": 252, "reason": "scene" },
+      { "path": "SAMPLE_FRAME_2", "t": 610, "reason": "scene" }
+    ],
+    "transcript": [
+      { "t": 0, "text": "Most automations break silently, so today we add a checker." },
+      { "t": 45, "text": "Start with one narrow job: replying to inbound form leads." },
+      { "t": 132, "text": "The draft step is just a prompt with the lead's details." },
+      { "t": 252, "text": "Here is the loop: trigger, draft, check, then send." },
+      { "t": 318, "text": "The checker scores the draft against a five-point rubric." },
+      { "t": 455, "text": "If the score is under eight, it revises, at most twice." },
+      { "t": 610, "text": "Anything still failing goes to a human review queue." },
+      { "t": 742, "text": "Log every score so you can see where drafts go wrong." },
+      { "t": 905, "text": "After a week, tighten the rubric using the logged failures." },
+      { "t": 1060, "text": "Copy the template and swap in your own rubric." }
+    ],
+    "transcriptStatus": "10 segments (via captions (en, manual, original))",
+    "unavailable": []
+  },
+  "guide": {
+    "whatYoullLearn": "How to make an AI automation catch its own bad output before anyone sees it: add a second step that grades each draft against a short checklist, retries a couple of times, and hands the rest to a person.",
+    "takeaways": [
+      { "text": "Start with one narrow job, like replying to form leads, before automating anything broader.", "t": 45 },
+      { "text": "Add a checker step that scores every draft against a short written rubric.", "t": 318 },
+      { "text": "Let failing drafts revise at most twice, so loops cannot run forever.", "t": 455 },
+      { "text": "Route drafts that still fail to a human review queue instead of sending them.", "t": 610 },
+      { "text": "Log every score, then tighten the rubric weekly from the real failures.", "t": 905 }
+    ],
+    "sections": [
+      { "heading": "Pick a job small enough to judge", "t": 45, "body": "The example automation answers inbound form leads. The draft step is a plain prompt filled with the lead's details. Keeping the job narrow matters because the checker needs a clear idea of what a good reply looks like." },
+      { "heading": "The check-and-revise loop", "t": 252, "body": "The workflow runs trigger, draft, check, send. The checker grades the draft on a five-point rubric and needs a score of eight to pass. Below that, the draft goes back for revision with the checker's notes, up to two times." },
+      { "heading": "Keep people in the loop and learn from failures", "t": 610, "body": "Drafts that still fail land in a review queue rather than going out. Every score is logged, and after a week the logged failures show which rubric lines need to be stricter or clearer." }
+    ],
+    "bestSegment": { "t": 252, "end": 455, "reason": "The full loop is built on screen, including the pass mark and retry limit." },
+    "tryThis": "Write a five-line rubric for one message you send often, and score your last three versions against it.",
+    "visuals": [
+      { "type": "frame", "frame": "SAMPLE_FRAME", "caption": "The four-step loop with the checker highlighted." },
+      { "type": "diagram", "title": "What happens to each draft", "steps": ["Draft written", "Rubric score", "Revise (max 2)", "Send or human review"], "caption": "Summary of the retry rule described at 7:35." }
+    ],
+    "coverage": { "gaps": [] }
+  }
+}
