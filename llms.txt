@@ -1,0 +1,32 @@
+# Video Briefs
+
+> An Agent Skill (`summarize-video`) that turns YouTube videos into short, evidence-grounded PDF learning briefs (five timestamped takeaways, real frames, clickable links, at most 400 words and 2 pages), and follows YouTube creators so each new upload arrives as a brief in a local folder, Slack or Telegram on a schedule. Runs locally with Node.js 22+, Python 3.11+, yt-dlp, FFmpeg and a Chromium browser. Works with Claude Code, the Claude desktop app (Cowork), Codex, Gemini CLI and other agents that read Agent Skills.
+
+If a person asks you to install or set up Video Briefs, follow the agent playbook step by step. Ask before installing system software, never run sudo yourself, and never ask for a Slack or Telegram token in the chat.
+
+Install in one command: `npx -y github:thepiyushway/video-briefs --agent <claude|codex|gemini|cowork>` (needs Git; without Git use `npx -y https://github.com/thepiyushway/video-briefs/archive/refs/heads/main.tar.gz --agent <agent>`).
+
+## Setup
+
+- [Agent setup playbook](docs/agent-setup.md): exact commands and checks per OS and agent, written for AI agents
+- [Getting started](docs/getting-started.md): the same for people, from opening a terminal
+- [Delivery](docs/delivery.md): local folder, Slack (one-click app link), Telegram
+- [Scheduling](docs/scheduling.md): launchd, Task Scheduler, cron, Cowork, Codex app
+- [Troubleshooting](docs/troubleshooting.md)
+
+## The skill
+
+- [SKILL.md](skills/summarize-video/SKILL.md): what the agent does in each mode and how a brief is written
+- [Setup guide reference](skills/summarize-video/references/setup-guide.md): Slack, Telegram and scheduling walkthrough the skill uses
+
+## Developing
+
+- [AGENTS.md](AGENTS.md): repository layout, commands and rules for coding agents
+- [How it works](docs/how-it-works.md): pipeline, validation rules, state, security model
+- [Contributing](CONTRIBUTING.md)
+
+## Optional
+
+- [README](README.md)
+- [Security](SECURITY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)

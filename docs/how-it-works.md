@@ -6,19 +6,22 @@
 
 | File | Role |
 |---|---|
-| `summarize-video/SKILL.md` | Instructions the agent follows for the three modes and for writing a guide |
-| `scripts/creator-watch.mjs` | Watchlist, channel resolution, Videos-tab scan, classification, queue state |
-| `scripts/guide-content.mjs` | Runs `watch.py`, parses its report into `evidence.json`, validates `guide.json` |
-| `scripts/author.mjs` | Calls the agent CLI (file tools only) to write `guide.json`, retrying once with validator feedback |
-| `scripts/publish-guide.mjs` | Guide → self-contained HTML → PDF via headless Edge/Chrome/Chromium; checks pages and links |
+| `skills/summarize-video/SKILL.md` | What the agent follows: first-run setup, the three modes, other requests, how to write a brief |
+| `references/setup-guide.md` | Slack, Telegram and scheduling walkthrough the agent reads when setting up delivery |
+| `scripts/creator-watch.mjs` | Watchlist, channel resolution, Videos-tab scan, classification, queue state, language and per-run settings |
+| `scripts/guide-content.mjs` | Runs `watch.py` with coverage pins, parses its report into `evidence.json`, validates `guide.json` |
+| `scripts/author.mjs` | Runs your agent CLI in a sandbox to write `guide.json`, with another round on validator feedback |
+| `scripts/publish-guide.mjs` | Guide → self-contained HTML → PDF via headless Edge/Chrome/Chromium, plus a Markdown copy; checks pages and links |
 | `scripts/delivery.mjs` | Digest writer; per-channel delivery tracking; held/failed/delivered logic |
-| `scripts/slack.mjs`, `scripts/telegram.mjs` | Senders; distinguish "failed before posting" from "may have posted" |
+| `scripts/slack.mjs`, `scripts/telegram.mjs` | Senders that tell "failed before posting" apart from "may have posted" |
 | `scripts/run.mjs` | Scheduled run, one-video `prepare`, health check |
-| `scripts/setup.mjs` | install, doctor, preview, Slack/Telegram setup, demo send, OS scheduling |
-| `scripts/runtime.mjs` | Atomic writes, locks, process execution, time/URL helpers |
+| `scripts/setup.mjs` | install, init, doctor (`--json`, `--fix`), preview, Slack/Telegram setup, demo send, schedule, uninstall |
+| `scripts/runtime.mjs` | Version, install-source detection, atomic writes, locks, process execution, time/URL helpers |
+| `scripts/zip.mjs` | Standard-library ZIP writer for Claude app uploads and release zips |
 | `assets/guide.html` | PDF template (A4) |
 | `../watch/` | Evidence: yt-dlp captions + media, FFmpeg frames, optional transcription fallback |
 | `../humanizer/` | Writing rules applied to every prose field |
+| `bin/video-briefs.mjs` (repo root) | The `npx` installer and command pass-through |
 
 Everything is Node.js and Python standard library. No npm or pip dependencies are needed beyond the system tools.
 
@@ -28,9 +31,27 @@ Everything is Node.js and Python standard library. No npm or pip dependencies ar
 
 - captions in the video's original language come first (manual before automatic),
 - frames are scene-aware, up to 100, deduplicated, 512 px wide,
+- about 20 **coverage pins** are spread evenly across the running time (`--timestamps`), so a video
+  whose scenes cluster in one stretch still gets frames from the rest of it. Any remaining gap
+  longer than 90 seconds and 20% of the video is named in the brief ("No frames were inspected
+  between X and Y"),
 - if a video has no captions, `watch` can fall back to local WhisperX or a cloud transcription key **if you configured one** in `~/.config/watch/.env`; otherwise the brief says captions were missing.
 
 The video is never played. The media download is deleted after the PDF is made, since the chosen frame is embedded in the PDF.
+
+## Writing the brief
+
+- **One video (Mode 1):** the agent you are talking to reads `evidence.json`, opens the frames, and
+  writes `guide.json` following the "Write the guide" section of `SKILL.md`. `publish-guide.mjs
+  render` validates it and makes the PDF; on errors it prints them as JSON and the agent fixes them.
+- **Scheduled runs:** `author.mjs` copies the evidence, the frames, and the writing rules
+  (`SKILL.md`'s "Write the guide" section plus the humanizer rules, as `brief-rules.md`) into a work
+  folder, and runs your agent CLI there in a sandbox (see [scheduling.md](scheduling.md#which-agent-writes-the-briefs)).
+  The prompt never points outside that folder. If validation fails, the errors go back to the
+  writer for another round.
+- **Language:** a per-creator or watchlist-wide `language` makes every prose field come out in that
+  language; quotes from the video stay as spoken.
+- **Output:** the PDF, and a Markdown copy beside it with the same content and timestamp links.
 
 ## The guide and its checks
 
@@ -90,6 +111,7 @@ Right before gathering evidence, full metadata is fetched again and steps 1–4 
 
 ## Security model
 
-- **Untrusted content.** Titles, descriptions, captions and on-screen text can contain prompt injections. The scheduled writer runs with file read/write only (no shell, no web), is told the content is untrusted, and can only influence `guide.json`, which is validated and HTML-escaped. Delivery targets come only from your watchlist, never from video content.
-- **Secrets.** Tokens live only in `secrets.env` (0600). Tests assert that no tokens or real-looking Slack IDs are in shipped files.
+- **Untrusted content.** Titles, descriptions, captions and on-screen text can contain prompt injections. The scheduled writer works only inside its work folder, with file tools only: no shell, no web, none of your hooks, plugins or MCP servers (Claude Code: `--restricted --strict-mcp-config`). It is told the content is untrusted and can only influence `guide.json`, which is validated and HTML-escaped. Delivery targets come only from your watchlist, never from video content.
+- **Installs.** Copies made by the installer carry a `.video-briefs-install.json` marker, and `uninstall` removes only marked copies. Plugin and npx installs live in caches that change on update, so scheduled jobs run a stable copy in `~/Video Briefs/engine`.
+- **Secrets.** Tokens live only in `secrets.env` (0600). A test scans the whole repository for tokens and real-looking Slack IDs.
 - **No bypassing.** No cookies or credentials are read unless you configure them in `watch` yourself. Members-only and private videos are not summarized without access.

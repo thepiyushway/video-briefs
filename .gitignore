@@ -7,3 +7,4 @@ __pycache__/
 Video Briefs/
 secrets.env
 local-setup.sh
+dist/

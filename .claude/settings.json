@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(node --test:*)",
+      "Bash(node skills/summarize-video/scripts/setup.mjs doctor:*)",
+      "Bash(node skills/summarize-video/scripts/setup.mjs version)",
+      "Bash(node skills/summarize-video/scripts/setup.mjs preview)",
+      "Bash(node skills/summarize-video/scripts/setup.mjs schedule --dry-run:*)",
+      "Bash(node skills/summarize-video/scripts/creator-watch.mjs status:*)",
+      "Bash(node skills/summarize-video/scripts/creator-watch.mjs list:*)",
+      "Bash(node skills/summarize-video/scripts/creator-watch.mjs resolve:*)",
+      "Bash(node skills/summarize-video/scripts/run.mjs prepare:*)",
+      "Bash(node skills/summarize-video/scripts/run.mjs status:*)",
+      "Bash(node skills/summarize-video/scripts/publish-guide.mjs validate:*)",
+      "Bash(node skills/summarize-video/scripts/publish-guide.mjs render:*)",
+      "Bash(node bin/video-briefs.mjs doctor:*)",
+      "Bash(claude plugin validate:*)"
+    ],
+    "deny": [
+      "Read(**/secrets.env)",
+      "Bash(cat:*secrets.env*)"
+    ]
+  }
+}
