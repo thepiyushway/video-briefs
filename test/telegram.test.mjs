@@ -6,7 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { pairingCode, telegramSendPdf, telegramSendText, waitForPairing } from '../skills/summarize-video/scripts/telegram.mjs';
 import { slackCheck, slackSendPdf, slackSendText } from '../skills/summarize-video/scripts/slack.mjs';
-import { mockServer, SAMPLE_FRAME } from './fixtures/helpers.mjs';
+import { mockServer, SAMPLE_FRAME, tempWorkspace } from './fixtures/helpers.mjs';
+import { demoSend } from '../skills/summarize-video/scripts/setup.mjs';
+import { findBrowser } from '../skills/summarize-video/scripts/publish-guide.mjs';
+import { updateEnvFile } from '../skills/summarize-video/scripts/runtime.mjs';
 
 let srv;
 const pdf = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'vb-msg-')), 'brief.pdf');
@@ -77,4 +80,20 @@ test('Slack: failure before posting is retryable; a lost response on the final s
   srv.reset();
   srv.modes['chat.postMessage'] = 'drop';
   await assert.rejects(slackSendText({ token: 'x', target: 'C1', text: 't' }), (e) => e.ambiguous === true);
+});
+
+test('demo-send: the message names the creator and video, like a real brief', { skip: !findBrowser() && 'no browser' }, async () => {
+  const ws = tempWorkspace([], { slack: { enabled: true, target: 'C0TESTCHAN' }, telegram: { enabled: true, chatId: 42 } });
+  updateEnvFile(ws.secrets, { SLACK_BOT_TOKEN: 'xoxb-test', TELEGRAM_BOT_TOKEN: 'T' });
+  assert.deepEqual(await demoSend({ workspace: ws.root }), { slack: 'sent', telegram: 'sent' });
+  const complete = srv.calls.find((c) => c.method === 'files.completeUploadExternal');
+  const slack = complete.body.initial_comment;
+  assert.match(slack, /^_Video Briefs demo: sample content, not a real video\./);
+  assert.match(slack, /\*Sample Creator\* posted \*<https:\/\/www\.youtube\.com\/watch\?v=SAMPLEvid01\|Build an AI Automation That Checks Its Own Work>\*/);
+  assert.match(slack, /\*Five takeaways\*\n1\. /);
+  assert.equal(JSON.parse(complete.body.files)[0].title, 'Build an AI Automation That Checks Its Own Work');
+  const tg = srv.calls.find((c) => c.method === 'sendDocument').raw;
+  const caption = tg.match(/name="caption"\r\n\r\n([\s\S]*?)\r\n--/)[1];
+  assert.match(caption, /Sample Creator: Build an AI Automation That Checks Its Own Work/);
+  assert.ok(caption.length <= 1024, 'fits a Telegram caption');
 });

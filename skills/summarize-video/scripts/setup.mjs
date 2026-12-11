@@ -11,7 +11,7 @@ import {
 } from './runtime.mjs';
 import { findBrowser, renderSample } from './publish-guide.mjs';
 import { EMPTY_WATCHLIST, loadWatchlist, saveWatchlist } from './creator-watch.mjs';
-import { loadDeliveryConfig } from './delivery.mjs';
+import { briefTextPlain, briefTextSlack, loadDeliveryConfig } from './delivery.mjs';
 import { slackCheck, slackSendPdf } from './slack.mjs';
 import { pairingCode, telegramSendPdf, waitForPairing } from './telegram.mjs';
 import { RUNNERS } from './author.mjs';
@@ -507,10 +507,14 @@ export async function demoSend({ workspace = defaultWorkspace() }) {
   const dc = loadDeliveryConfig(ws, loadWatchlist(ws));
   if (!dc.slack && !dc.telegram) throw new Error(`No remote delivery configured. ${dc.misconfigured.join(' ')}`.trim());
   const pdf = path.join(ensurePrivateDir(path.join(ws.root, 'preview')), 'demo-brief.pdf');
-  await renderSample(pdf);
-  const text = 'Video Briefs demo: this is what a brief looks like (sample content, not a real video). If you can open the attached PDF, delivery works.';
+  // Same message a real brief gets (creator, video title, takeaways), under a demo label.
+  const { guide: g } = await renderSample(pdf);
+  const item = { creator: g.source.creator };
+  const label = 'Video Briefs demo: sample content, not a real video. If you can open the attached PDF, delivery works.';
+  const slackText = `_${label}_\n\n${briefTextSlack(item, g)}`;
+  const tgText = `${label}\n\n${briefTextPlain(item, g, 1024 - label.length - 2)}`;
   const results = {};
-  for (const [name, fn] of [['slack', () => slackSendPdf({ ...dc.slack, text, pdf, title: 'Video Briefs demo' })], ['telegram', () => telegramSendPdf({ ...dc.telegram, text, pdf })]]) {
+  for (const [name, fn] of [['slack', () => slackSendPdf({ ...dc.slack, text: slackText, pdf, title: g.source.title })], ['telegram', () => telegramSendPdf({ ...dc.telegram, text: tgText, pdf })]]) {
     if (!dc[name]) continue;
     try { await fn(); results[name] = 'sent'; } catch (err) { results[name] = `${err.ambiguous ? 'unconfirmed' : 'failed'}: ${err.message}`; }
   }
