@@ -4,7 +4,7 @@ description: Summarize a YouTube video or local video file into a short private 
 license: MIT
 compatibility: Runs on the user's own computer. Needs Node.js 22+, Python 3.11+, yt-dlp, FFmpeg/ffprobe, Edge/Chrome/Chromium, network access to YouTube, and the sibling skills watch and humanizer in the same skills folder. Scheduled briefs need the claude, codex, or gemini CLI signed in.
 metadata:
-  version: "1.1.0"
+  version: "1.1.1"
   homepage: "https://github.com/thepiyushway/video-briefs"
 ---
 

@@ -9,7 +9,7 @@
       "name": "video-briefs",
       "source": "./",
       "description": "Turn YouTube videos into short, evidence-grounded PDF learning briefs, and follow creators so new uploads arrive as briefs.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "productivity",
       "keywords": ["youtube", "video-summarizer", "learning", "pdf", "briefs"],
       "homepage": "https://github.com/thepiyushway/video-briefs#readme",

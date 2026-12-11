@@ -11,7 +11,7 @@ export const SKILL_DIR = path.dirname(SCRIPTS_DIR);
 export const SKILLS_ROOT = path.dirname(SKILL_DIR);
 export const ASSETS_DIR = path.join(SKILL_DIR, 'assets');
 export const WATCH_SCRIPT = path.join(SKILLS_ROOT, 'watch', 'scripts', 'watch.py');
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 export const REPO_URL = 'https://github.com/thepiyushway/video-briefs';
 export const SKILL_NAMES = ['summarize-video', 'watch', 'humanizer'];
 
