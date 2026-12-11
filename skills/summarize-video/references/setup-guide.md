@@ -29,6 +29,9 @@ own apps; you run the commands. Never ask them to paste a token into the chat.
    - Their DMs: click their profile picture → **Profile** → **⋮** (More) → **Copy member ID** (starts with `U`).
 6. You run: `node "S/setup.mjs" slack --channel <C… or U…>` then `node "S/setup.mjs" demo-send`.
    Ask whether the demo brief with its PDF arrived.
+7. **Notifications (channel only).** Ask whether they want each brief to tag them so Slack notifies
+   them. If yes, they copy their member ID (profile picture → **Profile** → **⋮** → **Copy member ID**)
+   and you run `node "S/setup.mjs" slack --mention <U…>` (`--mention off` stops it).
 
 Errors: `not_in_channel` / `channel_not_found` → invite the bot, and use the ID, not the name.
 `missing_scope` → reinstall the app. `invalid_auth` → the token is wrong or was revoked.

@@ -86,6 +86,8 @@ Run "Before the first run" first. Then ask **once**, in one message, for everyth
      `SLACK_BOT_TOKEN=xoxb-…` in `WS/secrets.env` themselves (open the file for them if you can;
      never ask for the token in chat). They invite the bot to the channel, then:
      `node "SKILL_DIR/scripts/setup.mjs" slack --channel <C… channel ID or U… member ID>`
+     To be notified for each brief in a channel, add `--mention <their U… member ID>` (every post
+     then tags them; `--mention off` stops it).
    - **Telegram**: they create a bot with @BotFather and save `TELEGRAM_BOT_TOKEN=…` the same way.
      Run `node "SKILL_DIR/scripts/setup.mjs" telegram-pair` and relay the one-time `/start CODE`
      instruction; it pairs only the user's private chat.

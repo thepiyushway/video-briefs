@@ -12,7 +12,7 @@ import {
 import { gatherEvidence, validateGuide } from './guide-content.mjs';
 import { authorGuide } from './author.mjs';
 import { publish } from './publish-guide.mjs';
-import { loadDeliveryConfig, sendRemote, writeDigest } from './delivery.mjs';
+import { loadDeliveryConfig, sendRemote, withMention, writeDigest } from './delivery.mjs';
 import { slackSendText } from './slack.mjs';
 import { telegramSendText } from './telegram.mjs';
 
@@ -175,7 +175,7 @@ export async function healthCheck(ws, { notify = true, now = Date.now(), previou
       const text = `Video briefs need attention:\n${fresh.map((p) => `• ${p.text}`).join('\n')}`;
       const dc = loadDeliveryConfig(ws, list);
       try {
-        if (dc.slack) sent = await (deps.slackSendText || slackSendText)({ ...dc.slack, text });
+        if (dc.slack) sent = await (deps.slackSendText || slackSendText)({ ...dc.slack, text: withMention(text, dc.slack.mention) });
         else if (dc.telegram) sent = await (deps.telegramSendText || telegramSendText)({ ...dc.telegram, text });
       } catch (err) { log(`health alert not sent: ${err.message}`); }
     }

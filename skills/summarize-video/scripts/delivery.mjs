@@ -12,6 +12,13 @@ export function noticeText(item) {
   return `${item.creator} uploaded ${item.title} for channel members. I don't have access, so I couldn't watch or summarize it.\n${item.url}`;
 }
 
+/** Slack member ID (U…/W…) to @mention on every Slack post, so Slack notifies that person. */
+export const SLACK_MEMBER_ID = /^[UW][A-Z0-9]{6,}$/;
+
+export function withMention(text, mention) {
+  return mention && SLACK_MEMBER_ID.test(mention) ? `<@${mention}> ${text}` : text;
+}
+
 function slackEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 export function briefTextSlack(item, g) {
@@ -34,7 +41,7 @@ export function loadDeliveryConfig(ws, list) {
   return {
     digest: list.delivery?.digest !== false,
     slack: list.delivery?.slack?.enabled && list.delivery.slack.target && secrets.SLACK_BOT_TOKEN
-      ? { token: secrets.SLACK_BOT_TOKEN, target: list.delivery.slack.target } : null,
+      ? { token: secrets.SLACK_BOT_TOKEN, target: list.delivery.slack.target, mention: list.delivery.slack.mention || null } : null,
     telegram: list.delivery?.telegram?.enabled && list.delivery.telegram.chatId && secrets.TELEGRAM_BOT_TOKEN
       ? { token: secrets.TELEGRAM_BOT_TOKEN, chatId: list.delivery.telegram.chatId } : null,
     misconfigured: [
@@ -60,8 +67,8 @@ export async function sendRemote(item, payload, dc, senders = {}) {
   item.deliveries = item.deliveries || {};
   const jobs = [];
   if (dc.slack) jobs.push(['slack', () => (payload.type === 'notice'
-    ? s.slackSendText({ ...dc.slack, text: noticeText(item) })
-    : s.slackSendPdf({ ...dc.slack, text: briefTextSlack(item, payload.guide), pdf: payload.pdf, title: payload.guide.source.title }))]);
+    ? s.slackSendText({ ...dc.slack, text: withMention(noticeText(item), dc.slack.mention) })
+    : s.slackSendPdf({ ...dc.slack, text: withMention(briefTextSlack(item, payload.guide), dc.slack.mention), pdf: payload.pdf, title: payload.guide.source.title }))]);
   if (dc.telegram) jobs.push(['telegram', () => (payload.type === 'notice'
     ? s.telegramSendText({ ...dc.telegram, text: noticeText(item) })
     : s.telegramSendPdf({ ...dc.telegram, text: briefTextPlain(item, payload.guide), pdf: payload.pdf }))]);

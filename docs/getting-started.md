@@ -212,6 +212,7 @@ node "$S/creator-watch.mjs" set --language "English" --max-per-run 3
 node "$S/creator-watch.mjs" list
 
 node "$S/setup.mjs" slack --channel C0XXXXXXXXX     # after creating the Slack app (delivery.md)
+node "$S/setup.mjs" slack --mention U0XXXXXXXXX     # optional: tag you on every brief
 node "$S/setup.mjs" telegram-pair                   # or Telegram
 node "$S/setup.mjs" demo-send
 

@@ -88,7 +88,7 @@ Once scheduled, runs happen by themselves: new uploads are found, briefed, and d
 | Destination | Setup | You get |
 |---|---|---|
 | Local folder | automatic | `~/Video Briefs/briefs/*.pdf` (+ `.md`), and `digests/latest.md` after each run |
-| Slack | [about 5 minutes, one-click app link](docs/delivery.md#slack) | takeaways with clickable times + the PDF, in a channel or your DMs |
+| Slack | [about 5 minutes, one-click app link](docs/delivery.md#slack) | takeaways with clickable times + the PDF, in a channel or your DMs; can tag you so Slack notifies you |
 | Telegram | [your own bot via @BotFather](docs/delivery.md#telegram) | the PDF with the takeaways as its caption, in your private chat |
 
 ## Scheduling

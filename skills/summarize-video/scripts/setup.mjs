@@ -11,7 +11,7 @@ import {
 } from './runtime.mjs';
 import { findBrowser, renderSample } from './publish-guide.mjs';
 import { EMPTY_WATCHLIST, loadWatchlist, saveWatchlist } from './creator-watch.mjs';
-import { briefTextPlain, briefTextSlack, loadDeliveryConfig } from './delivery.mjs';
+import { SLACK_MEMBER_ID, briefTextPlain, briefTextSlack, loadDeliveryConfig, withMention } from './delivery.mjs';
 import { slackCheck, slackSendPdf } from './slack.mjs';
 import { pairingCode, telegramSendPdf, waitForPairing } from './telegram.mjs';
 import { RUNNERS } from './author.mjs';
@@ -471,9 +471,21 @@ async function readSecretFromStdin() {
   return Buffer.concat(chunks).toString('utf8').trim();
 }
 
-export async function setupSlack({ workspace = defaultWorkspace(), channel, tokenFromStdin = false }) {
+/**
+ * Enable Slack delivery. mention: a member ID (U…) to @mention on every post so Slack notifies
+ * that person, 'off' to stop, or undefined to keep the current one. channel defaults to the current target.
+ */
+export async function setupSlack({ workspace = defaultWorkspace(), channel, mention, tokenFromStdin = false }) {
   const ws = workspacePaths(workspace);
+  const prev = loadWatchlist(ws).delivery?.slack || {};
+  channel = channel || prev.target;
   if (!channel || !/^[CGUW][A-Z0-9]{6,}$/.test(channel)) throw new Error('Pass --channel C… (channel ID; invite the bot to it) or a user ID U… for a DM');
+  let nextMention = prev.mention || null;
+  if (mention === 'off' || mention === 'none') nextMention = null;
+  else if (mention !== undefined) {
+    if (!SLACK_MEMBER_ID.test(String(mention))) throw new Error('Pass --mention U… (a Slack member ID: open the profile, click ⋮, then "Copy member ID"), or --mention off');
+    nextMention = String(mention);
+  }
   if (tokenFromStdin) {
     const token = await readSecretFromStdin();
     if (!/^xoxb-/.test(token)) throw new Error('That is not a Slack bot token (expected xoxb-…)');
@@ -483,9 +495,9 @@ export async function setupSlack({ workspace = defaultWorkspace(), channel, toke
   if (!token) throw new Error(`Add SLACK_BOT_TOKEN=xoxb-… to ${ws.secrets} (or pipe it with --token-stdin)`);
   const info = await slackCheck({ token, target: channel });
   const list = loadWatchlist(ws);
-  list.delivery = { ...list.delivery, slack: { enabled: true, target: channel } };
+  list.delivery = { ...list.delivery, slack: { enabled: true, target: channel, mention: nextMention } };
   saveWatchlist(ws, list);
-  return { ok: true, team: info.team, bot: info.bot, channel: info.channel };
+  return { ok: true, team: info.team, bot: info.bot, channel: info.channel, mention: nextMention };
 }
 
 export async function setupTelegram({ workspace = defaultWorkspace(), tokenFromStdin = false, timeoutMs }) {
@@ -511,7 +523,7 @@ export async function demoSend({ workspace = defaultWorkspace() }) {
   const { guide: g } = await renderSample(pdf);
   const item = { creator: g.source.creator };
   const label = 'Video Briefs demo: sample content, not a real video. If you can open the attached PDF, delivery works.';
-  const slackText = `_${label}_\n\n${briefTextSlack(item, g)}`;
+  const slackText = `_${label}_\n\n${withMention(briefTextSlack(item, g), dc.slack?.mention)}`;
   const tgText = `${label}\n\n${briefTextPlain(item, g, 1024 - label.length - 2)}`;
   const results = {};
   for (const [name, fn] of [['slack', () => slackSendPdf({ ...dc.slack, text: slackText, pdf, title: g.source.title })], ['telegram', () => telegramSendPdf({ ...dc.telegram, text: tgText, pdf })]]) {
@@ -526,7 +538,9 @@ const HELP = `setup.mjs (Video Briefs ${VERSION})
   init [--runner claude|codex|gemini]      First run after a plugin / skills-CLI install: create the workspace (idempotent)
   doctor [--json] [--fix]                  Check dependencies and render a sample PDF; --fix installs what it safely can
   preview                                  Render a sample brief and keep it in <workspace>/preview
-  slack --channel C… [--token-stdin]       Enable Slack delivery (bot token in secrets.env)
+  slack --channel C… [--mention U…|off] [--token-stdin]
+                                           Enable Slack delivery (bot token in secrets.env); --mention tags
+                                           that member on every post so Slack notifies them
   telegram-pair [--token-stdin]            Pair your own Telegram bot with a one-time code
   demo-send                                Send the sample brief to every configured channel
   schedule [--at 10:00[,20:00]] [--days daily|weekdays|mon,wed,fri] [--health-at 18:30] [--dry-run]
@@ -577,7 +591,7 @@ async function main() {
     r = await renderSample(out, { keepHtml: true });
     console.log(`Sample brief: ${r.pdf} (${r.inspection.pages} page(s))`);
     return;
-  } else if (cmd === 'slack') r = await setupSlack({ workspace, channel: a.channel, tokenFromStdin: a.tokenStdin });
+  } else if (cmd === 'slack') r = await setupSlack({ workspace, channel: a.channel, mention: a.mention, tokenFromStdin: a.tokenStdin });
   else if (cmd === 'telegram-pair') r = await setupTelegram({ workspace, tokenFromStdin: a.tokenStdin });
   else if (cmd === 'demo-send') r = await demoSend({ workspace });
   else if (cmd === 'schedule') r = await schedule({ workspace, at: a.at || '10:00', days: a.days || 'daily', healthAt: typeof a.healthAt === 'string' ? a.healthAt : null, dryRun: a.dryRun });

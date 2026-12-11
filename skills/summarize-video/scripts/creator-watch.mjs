@@ -25,7 +25,7 @@ export const EMPTY_WATCHLIST = {
   timezone: null,
   schedule: { times: ['10:00'], days: 'daily' },
   maxPerRun: DEFAULT_MAX_PER_RUN,
-  delivery: { digest: true, slack: { enabled: false, userId: null }, telegram: { enabled: false, chatId: null } },
+  delivery: { digest: true, slack: { enabled: false, target: null, mention: null }, telegram: { enabled: false, chatId: null } },
   creators: [],
 };
 
@@ -371,7 +371,7 @@ async function main() {
     }
     console.log(`Schedule: ${(list.schedule?.times || []).join(', ') || 'not set'} (${list.schedule?.days || 'daily'})${list.schedule?.health ? `, health check ${list.schedule.health}` : ''}, time zone ${list.timezone || 'system'}`);
     console.log(`Brief language: ${list.language || 'English'} · up to ${list.maxPerRun || DEFAULT_MAX_PER_RUN} items per run`);
-    console.log(`Delivery: local digest${d.slack?.enabled ? `, Slack (${d.slack.target})` : ''}${d.telegram?.enabled ? ', Telegram (paired chat)' : ''}`);
+    console.log(`Delivery: local digest${d.slack?.enabled ? `, Slack (${d.slack.target}${d.slack.mention ? `, mentions ${d.slack.mention}` : ''})` : ''}${d.telegram?.enabled ? ', Telegram (paired chat)' : ''}`);
   } else if (cmd === 'set') {
     if (typeof a.language === 'string') list.language = a.language.trim() || null;
     if (a.maxPerRun !== undefined) {

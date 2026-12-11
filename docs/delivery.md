@@ -84,7 +84,20 @@ node "$S/setup.mjs" demo-send
 ```
 
 `slack` checks the token and prints the workspace and bot names. `demo-send` posts the bundled
-sample brief. If it arrives, Slack is done.
+sample brief, in the same format as a real one. If it arrives, Slack is done.
+
+### 5. Get notified (optional)
+
+Many people mute channels or only get notified when someone tags them. To have every brief tag you,
+add your member ID (your profile picture → **Profile** → **⋮** → **Copy member ID**, starts with `U`):
+
+```bash
+node "$S/setup.mjs" slack --mention U0XXXXXXXXX     # --mention off to stop
+```
+
+Each brief then starts with `@you`, then the creator and the video title, so Slack notifies you
+and the message shows what the video is before you open the PDF. Health alerts tag you too. This
+is not needed when briefs go to your DMs, which notify you anyway.
 
 ## Telegram
 

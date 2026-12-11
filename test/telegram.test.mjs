@@ -7,7 +7,8 @@ import path from 'node:path';
 import { pairingCode, telegramSendPdf, telegramSendText, waitForPairing } from '../skills/summarize-video/scripts/telegram.mjs';
 import { slackCheck, slackSendPdf, slackSendText } from '../skills/summarize-video/scripts/slack.mjs';
 import { mockServer, SAMPLE_FRAME, tempWorkspace } from './fixtures/helpers.mjs';
-import { demoSend } from '../skills/summarize-video/scripts/setup.mjs';
+import { demoSend, setupSlack } from '../skills/summarize-video/scripts/setup.mjs';
+import { loadWatchlist } from '../skills/summarize-video/scripts/creator-watch.mjs';
 import { findBrowser } from '../skills/summarize-video/scripts/publish-guide.mjs';
 import { updateEnvFile } from '../skills/summarize-video/scripts/runtime.mjs';
 
@@ -85,15 +86,34 @@ test('Slack: failure before posting is retryable; a lost response on the final s
 test('demo-send: the message names the creator and video, like a real brief', { skip: !findBrowser() && 'no browser' }, async () => {
   const ws = tempWorkspace([], { slack: { enabled: true, target: 'C0TESTCHAN' }, telegram: { enabled: true, chatId: 42 } });
   updateEnvFile(ws.secrets, { SLACK_BOT_TOKEN: 'xoxb-test', TELEGRAM_BOT_TOKEN: 'T' });
+  await setupSlack({ workspace: ws.root, mention: 'U0OWNER01' });
+  srv.reset();
   assert.deepEqual(await demoSend({ workspace: ws.root }), { slack: 'sent', telegram: 'sent' });
   const complete = srv.calls.find((c) => c.method === 'files.completeUploadExternal');
   const slack = complete.body.initial_comment;
   assert.match(slack, /^_Video Briefs demo: sample content, not a real video\./);
-  assert.match(slack, /\*Sample Creator\* posted \*<https:\/\/www\.youtube\.com\/watch\?v=SAMPLEvid01\|Build an AI Automation That Checks Its Own Work>\*/);
+  assert.match(slack, /\n\n<@U0OWNER01> \*Sample Creator\* posted \*<https:\/\/www\.youtube\.com\/watch\?v=SAMPLEvid01\|Build an AI Automation That Checks Its Own Work>\*/);
   assert.match(slack, /\*Five takeaways\*\n1\. /);
   assert.equal(JSON.parse(complete.body.files)[0].title, 'Build an AI Automation That Checks Its Own Work');
   const tg = srv.calls.find((c) => c.method === 'sendDocument').raw;
   const caption = tg.match(/name="caption"\r\n\r\n([\s\S]*?)\r\n--/)[1];
   assert.match(caption, /Sample Creator: Build an AI Automation That Checks Its Own Work/);
   assert.ok(caption.length <= 1024, 'fits a Telegram caption');
+  assert.doesNotMatch(caption, /<@/, 'no Slack mention syntax in Telegram');
+});
+
+test('slack --mention: set, kept on re-run, kept when the channel changes, cleared with off', async () => {
+  const ws = tempWorkspace();
+  updateEnvFile(ws.secrets, { SLACK_BOT_TOKEN: 'xoxb-test' });
+  const slack = () => loadWatchlist(ws).delivery.slack;
+  await assert.rejects(setupSlack({ workspace: ws.root, mention: 'U0OWNER01' }), /Pass --channel/);
+  assert.equal((await setupSlack({ workspace: ws.root, channel: 'C0TESTCHAN', mention: 'U0OWNER01' })).mention, 'U0OWNER01');
+  await setupSlack({ workspace: ws.root, channel: 'C0TESTCHAN' });
+  assert.deepEqual(slack(), { enabled: true, target: 'C0TESTCHAN', mention: 'U0OWNER01' });
+  await setupSlack({ workspace: ws.root, channel: 'C0SECOND' });
+  assert.equal(slack().mention, 'U0OWNER01');
+  await assert.rejects(setupSlack({ workspace: ws.root, mention: '@Piyush Sharma' }), /Copy member ID/);
+  await assert.rejects(setupSlack({ workspace: ws.root, mention: true }), /Copy member ID/, 'bare --mention');
+  await setupSlack({ workspace: ws.root, mention: 'off' });
+  assert.deepEqual(slack(), { enabled: true, target: 'C0SECOND', mention: null });
 });

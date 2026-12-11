@@ -148,12 +148,15 @@ node "$S/creator-watch.mjs" set --language "English"            # optional
    **Copy member ID**, starts with `U`).
 
 ```bash
-node "$S/setup.mjs" slack --channel <C… or U…>
+node "$S/setup.mjs" slack --channel <C… or U…> [--mention <their U… member ID>]
 node "$S/setup.mjs" demo-send
 ```
 
-**Check:** `slack` prints `"ok": true` with the team and bot names; `demo-send` prints
-`"slack": "sent"`, and the person confirms the demo PDF arrived.
+`--mention` (optional, for a channel) tags the person on every brief and health alert so Slack
+notifies them; ask whether they want it. `--mention off` removes it.
+
+**Check:** `slack` prints `"ok": true` with the team and bot names (and the `mention`, if set);
+`demo-send` prints `"slack": "sent"`, and the person confirms the demo PDF arrived.
 
 ### 5b. Telegram [person]
 

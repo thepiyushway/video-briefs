@@ -33,8 +33,8 @@ function setupWorld(ws, { channels, videos }) {
 const ch = (entries, extra = {}) => ({ channel_id: CH, channel: 'Alpha Creator', handle: '@alpha', entries, ...extra });
 const e = (n, extra = {}) => ({ id: vid(n), title: `Upload ${n}`, url: `https://www.youtube.com/watch?v=${vid(n)}`, duration: 640, ...extra });
 
-function slackWorkspace(creators = [{ input: '@alpha', channelId: CH, name: 'Alpha Creator' }]) {
-  const ws = tempWorkspace(creators, { slack: { enabled: true, target: 'C0TESTCHAN' } });
+function slackWorkspace(creators = [{ input: '@alpha', channelId: CH, name: 'Alpha Creator' }], { mention = null } = {}) {
+  const ws = tempWorkspace(creators, { slack: { enabled: true, target: 'C0TESTCHAN', mention } });
   updateEnvFile(ws.secrets, { SLACK_BOT_TOKEN: 'xoxb-test' });
   return ws;
 }
@@ -44,7 +44,7 @@ test.after(async () => { await srv.close(); });
 test.beforeEach(() => srv.reset());
 
 test('scheduled run: baseline first, then a new regular video becomes a PDF brief posted to Slack', { skip: !HAS_BROWSER && 'no browser' }, async () => {
-  const ws = slackWorkspace();
+  const ws = slackWorkspace(undefined, { mention: 'U0OWNER01' });
   const world = setupWorld(ws, { channels: { [CH]: ch([e(1), e(2)]) }, videos: {} });
   const r1 = await scheduledRun(ws, { now: new Date('2026-12-01T04:30:00Z') });
   assert.equal(r1.entries.length, 0);
@@ -61,6 +61,7 @@ test('scheduled run: baseline first, then a new regular video becomes a PDF brie
   const complete = srv.calls.find((c) => c.method === 'files.completeUploadExternal');
   assert.equal(complete.body.channel_id, 'C0TESTCHAN');
   assert.match(complete.body.initial_comment, /Five takeaways/);
+  assert.match(complete.body.initial_comment, /^<@U0OWNER01> \*Alpha Creator\* posted \*<https:\/\/www\.youtube\.com\/watch\?v=vid00000003\|Test Upload>\*/, 'tags the owner, then creator and video');
   const s = loadState(ws);
   assert.equal(s.videos[vid(3)].status, 'delivered');
   assert.ok(s.lastConfirmedDeliveryAt);
@@ -120,7 +121,7 @@ test('a sign-in error is not treated as members-only; the item fails and is retr
 });
 
 test('one broken channel does not block another channel\'s brief', { skip: !HAS_BROWSER && 'no browser' }, async () => {
-  const ws = slackWorkspace([{ input: '@broken', channelId: CH2, name: 'Broken' }, { input: '@alpha', channelId: CH, name: 'Alpha Creator' }]);
+  const ws = slackWorkspace([{ input: '@broken', channelId: CH2, name: 'Broken' }, { input: '@alpha', channelId: CH, name: 'Alpha Creator' }], { mention: 'U0OWNER01' });
   const world = setupWorld(ws, { channels: { [CH2]: { error: 'HTTP Error 404: Not Found' }, [CH]: ch([e(1)]) }, videos: {} });
   await scheduledRun(ws, { now: new Date('2026-12-01T04:30:00Z') });
   world((d) => { d.channels[CH].entries.unshift(e(7)); d.videos[vid(7)] = { title: 'Upload 7' }; });
@@ -129,6 +130,7 @@ test('one broken channel does not block another channel\'s brief', { skip: !HAS_
   assert.ok(r.problems.some((p) => /Could not check Broken/.test(p)));
   const alerts = srv.calls.filter((c) => c.method === 'chat.postMessage' && /need attention/.test(c.body.text));
   assert.equal(alerts.length, 1, 'health alert sent once: ' + JSON.stringify(alerts.map((a) => a.body.text)));
+  assert.match(alerts[0].body.text, /^<@U0OWNER01> Video briefs need attention/);
   srv.reset();
   await healthCheck(ws, { now: Date.parse('2026-12-02T05:00:00Z') });
   assert.equal(srv.calls.filter((c) => c.method === 'chat.postMessage').length, 0, 'same incident is not re-alerted');
