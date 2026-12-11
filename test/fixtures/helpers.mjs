@@ -39,9 +39,11 @@ export async function mockServer() {
     const body = Buffer.concat(chunks);
     const url = new URL(req.url, 'http://x');
     const method = url.pathname.split('/').pop();
-    const isJson = (req.headers['content-type'] || '').includes('json');
-    const parsed = isJson ? JSON.parse(body.toString() || '{}') : null;
-    calls.push({ path: url.pathname, method, body: parsed, raw: isJson ? null : body.toString('latin1'), bytes: body.length });
+    const ctype = req.headers['content-type'] || '';
+    const isJson = ctype.includes('json');
+    const isForm = ctype.includes('x-www-form-urlencoded');
+    const parsed = isJson ? JSON.parse(body.toString() || '{}') : isForm ? Object.fromEntries(new URLSearchParams(body.toString())) : null;
+    calls.push({ path: url.pathname, method, body: parsed, contentType: ctype, raw: isJson || isForm ? null : body.toString('latin1'), bytes: body.length });
     const mode = modes[method] || 'ok';
     if (mode === 'drop') { req.socket.destroy(); return; }
     const send = (o) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };

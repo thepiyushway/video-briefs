@@ -10,13 +10,18 @@ export class AmbiguousSendError extends Error {
   constructor(message) { super(message); this.ambiguous = true; }
 }
 
-async function call(token, method, body, { final = false, timeoutMs = 30000 } = {}) {
+// files.getUploadURLExternal and files.completeUploadExternal reject JSON bodies
+// (invalid_arguments), so those two are sent form-encoded.
+async function call(token, method, body, { final = false, timeoutMs = 30000, form = false } = {}) {
   let res;
+  const payload = form
+    ? new URLSearchParams(Object.entries(body).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])).toString()
+    : JSON.stringify(body);
   try {
     res = await fetch(`${API()}/${method}`, {
       method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json; charset=utf-8' },
-      body: JSON.stringify(body),
+      headers: { authorization: `Bearer ${token}`, 'content-type': form ? 'application/x-www-form-urlencoded' : 'application/json; charset=utf-8' },
+      body: payload,
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
@@ -56,7 +61,7 @@ export async function slackSendPdf({ token, target, text, pdf, title }) {
   const channel = await resolveChannel(token, target);
   const bytes = fs.readFileSync(pdf);
   const filename = path.basename(pdf);
-  const up = await call(token, 'files.getUploadURLExternal', { filename, length: bytes.length });
+  const up = await call(token, 'files.getUploadURLExternal', { filename, length: String(bytes.length) }, { form: true });
   let put;
   try {
     put = await fetch(up.upload_url, { method: 'POST', body: bytes, headers: { 'content-type': 'application/octet-stream' }, signal: AbortSignal.timeout(120000) });
@@ -64,6 +69,6 @@ export async function slackSendPdf({ token, target, text, pdf, title }) {
     throw new Error(`Slack upload: ${err.cause?.code || err.message}`); // nothing is visible until completeUploadExternal
   }
   if (!put.ok) throw new Error(`Slack upload: HTTP ${put.status}`);
-  await call(token, 'files.completeUploadExternal', { files: [{ id: up.file_id, title: title || filename }], channel_id: channel, initial_comment: text }, { final: true, timeoutMs: 60000 });
+  await call(token, 'files.completeUploadExternal', { files: [{ id: up.file_id, title: title || filename }], channel_id: channel, initial_comment: text }, { final: true, timeoutMs: 60000, form: true });
   return { ok: true, fileId: up.file_id, channel };
 }

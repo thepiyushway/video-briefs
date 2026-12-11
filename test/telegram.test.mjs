@@ -55,6 +55,13 @@ test('Slack: posts to a channel ID, opens a DM for a user ID, uploads the PDF wi
   await slackSendPdf({ token: 'xoxb-t', target: 'C0TESTCHAN', text: 'takeaways', pdf, title: 'Brief' });
   assert.deepEqual(srv.calls.slice(1).map((c) => c.method), ['files.getUploadURLExternal', 'u1', 'files.completeUploadExternal']);
   assert.equal(srv.calls.at(-1).body.channel_id, 'C0TESTCHAN');
+  // Slack rejects JSON for the two upload methods: they must be form-encoded.
+  const get = srv.calls.find((c) => c.method === 'files.getUploadURLExternal');
+  assert.match(get.contentType, /x-www-form-urlencoded/);
+  assert.equal(get.body.filename, 'brief.pdf');
+  assert.match(get.body.length, /^\d+$/);
+  assert.match(srv.calls.at(-1).contentType, /x-www-form-urlencoded/);
+  assert.deepEqual(JSON.parse(srv.calls.at(-1).body.files), [{ id: 'F1', title: 'Brief' }]);
   srv.reset();
   await slackSendText({ token: 'xoxb-t', target: 'U0OWNER', text: 'hi' });
   assert.deepEqual(srv.calls.map((c) => c.method), ['conversations.open', 'chat.postMessage']);
